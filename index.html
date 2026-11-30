@@ -891,23 +891,26 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
 .fold-card > .era-notes { margin-top: 0; }
 
 /* 연대기: 다른 탭(흰 카드 + ＋ 줄)과 헷갈리지 않게 종이 바탕 위 연표로 그린다. 차노트처럼 시대로 나누고, 사건은 연도 굵게 → 내용 → 오른쪽 사건 링크.
-   세로선 위에 시대마다 큰 점, 사건마다 작은 점(전체 탭의 세계사 사건은 속이 빈 회색 점). 시대 머리는 읽는 동안 탭 줄 아래에 붙는다.
+   세로선 위에 시대마다 큰 점, 사건마다 작은 점(전체 탭의 세계사 사건은 속이 빈 회색 점).
+   맨 위는 보기(전체·한국사·세계사) 회색 판, 그 아래 위에 붙는 시대 알약 탭(누르면 그 시대로, 읽는 곳에 따라 고른 표시가 따라온다).
    넓은 화면(621px 이상)은 왼쪽 연도 칸 | 선 | 오른쪽 내용 */
+.tl-modes { display: flex; gap: 2px; max-width: 360px; margin: 0 0 4px; padding: 3px; border-radius: 999px; background: var(--subtle); }
+.tl-mode-btn { flex: 1 1 0; min-width: 0; min-height: 38px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: var(--fs-s); font-weight: 700; white-space: nowrap; }
+.tl-mode-btn[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
+@media (hover: hover) { .tl-mode-btn:not([aria-pressed="true"]):hover { color: var(--text); } }
 #study-timeline { --tl-x: 7px; --tl-in: 30px; padding-bottom: 64px; }
 .tl-mode { scroll-margin-top: var(--stick); }
-.tl-era { position: relative; padding-bottom: 16px; scroll-margin-top: var(--stick); }
+.tl-era { position: relative; padding-bottom: 16px; scroll-margin-top: calc(var(--stick) + 8px); }
 .tl-mode > .tl-era:last-child { padding-bottom: 0; }
-.tl-era::before,
-.tl-era-head::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--tl-x) - 1px); width: 2px; background: var(--rule); }
-.tl-mode > .tl-era:first-child::before,
-.tl-mode > .tl-era:first-child > .tl-era-head::after { top: 24px; }
-.tl-era-head { position: sticky; top: var(--stick); z-index: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 12px 0 8px var(--tl-in); background: var(--bg); }
+.tl-era::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--tl-x) - 1px); width: 2px; background: var(--rule); }
+.tl-mode > .tl-era:first-child::before { top: 24px; }
+.tl-era-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 12px 0 8px var(--tl-in); }
 .tl-era-head::before { content: ""; position: absolute; z-index: 1; top: 17px; left: calc(var(--tl-x) - 7px); box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
 .tl-era-name { margin: 0; font-size: var(--fs-l); font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; }
 .tl-era-years { color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .tl-era-sum { margin: 0 0 4px; padding-left: var(--tl-in); color: var(--muted); font-size: var(--fs-s); line-height: 1.6; }
 .tl-events { margin: 0; padding: 0; list-style: none; }
-.tl-ev { position: relative; z-index: 0; padding: 10px 0 10px var(--tl-in); scroll-margin-top: calc(var(--stick) + 56px); }
+.tl-ev { position: relative; z-index: 0; padding: 10px 0 10px var(--tl-in); scroll-margin-top: calc(var(--stick) + 12px); }
 .tl-ev::before { content: ""; position: absolute; top: 18px; left: calc(var(--tl-x) - 5px); box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--accent); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--bg); }
 .tl-ev.world::before { border-color: var(--muted); background: var(--bg); }
 .tl-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
@@ -1005,7 +1008,8 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
       </section>
 
       <section class="study-panel" id="study-timeline" data-study-panel="timeline" hidden>
-        <nav class="term-filters card-tabs" id="timeline-filters" aria-label="연대기 보기"></nav>
+        <div class="tl-modes" id="timeline-modes" role="group" aria-label="연대기 보기"></div>
+        <nav class="term-filters card-tabs" id="timeline-filters" aria-label="시대 고르기"></nav>
         <div class="era-overviews" id="timeline-list"></div>
       </section>
 
@@ -1798,9 +1802,10 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
     }
 
     /* ---------- 연대기 ----------
-       다른 탭과 헷갈리지 않게 종이 바탕 위 연표(세로선 + 점)로 그린다. 알약 탭: 전체 · 한국사 · 세계사.
+       다른 탭과 헷갈리지 않게 종이 바탕 위 연표(세로선 + 점)로 그린다. 보기: 전체 · 한국사 · 세계사(회색 판).
        전체는 한국사 시대로 나누고 같은 때의 세계사 사건을 끼워 넣는다(속이 빈 회색 점 + 연도 옆 '세계').
-       세계사는 세계사 시대(책 차례)로 나눈다. 시대 머리는 읽는 동안 위에 붙고, 아래 이동 막대로 앞뒤 시대·맨 위로 간다 */
+       세계사는 세계사 시대(책 차례)로 나눈다. 위에 붙는 알약 탭 = 그 보기의 시대. 누르면 그 시대로 가고,
+       읽는 곳에 따라 고른 표시가 따라온다. 아래 이동 막대로 앞뒤 시대·맨 위로 간다 */
     var TL_MODES = ['전체', '한국사', '세계사'];
     var timelineMode = pick(TL_MODES, savedTabs.timeline);
     function tlYear(y) {
@@ -1842,14 +1847,14 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
       return row;
     }
     function renderTimeline() {
-      var tabs = $('timeline-filters');
+      var modes = $('timeline-modes');
       var holder = $('timeline-list');
       TL_MODES.forEach(function (mode) {
-        var b = el('button', 'term-filter', mode);
+        var b = el('button', 'tl-mode-btn', mode);
         b.type = 'button';
-        b.setAttribute('data-timeline-filter', mode);
+        b.setAttribute('data-timeline-mode', mode);
         b.addEventListener('click', function () { selectTimeline(mode); });
-        tabs.appendChild(b);
+        modes.appendChild(b);
 
         var rows = [];
         D.timeline.forEach(function (t, i) {
@@ -1880,13 +1885,61 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
     }
     function timelineBox() { return qsa('[data-timeline-card]').filter(function (c) { return !c.hidden; })[0]; }
     function applyTimeline() {
-      qsa('#timeline-filters .term-filter').forEach(function (b) {
-        var sel = b.getAttribute('data-timeline-filter') === timelineMode;
-        b.setAttribute('aria-pressed', sel ? 'true' : 'false');
-        if (sel) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      qsa('#timeline-modes .tl-mode-btn').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-timeline-mode') === timelineMode ? 'true' : 'false');
       });
       qsa('[data-timeline-card]').forEach(function (c) { c.hidden = c.getAttribute('data-timeline-card') !== timelineMode; });
-      queueJump();
+      pinnedEra = null;
+      renderEraPills();
+      queueNav();
+    }
+    /* 시대 알약 탭: 지금 보기의 시대마다 하나. 누르면 그 시대 머리로 간다 */
+    function renderEraPills() {
+      var tabs = $('timeline-filters');
+      while (tabs.firstChild) tabs.removeChild(tabs.firstChild);
+      var box = timelineBox();
+      if (!box) return;
+      qsa('.tl-era', box).forEach(function (sec) {
+        var b = el('button', 'term-filter', sec.querySelector('.tl-era-name').textContent);
+        b.type = 'button';
+        b.setAttribute('data-era', sec.getAttribute('data-era'));
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () { jumpToEra(sec); });
+        tabs.appendChild(b);
+      });
+      tabs.scrollLeft = 0;
+    }
+    /* 고른 알약을 탭 줄 안에서 보이게 옆으로 민다(화면은 위아래로 움직이지 않는다) */
+    function markEraPill(name) {
+      var on = null;
+      qsa('#timeline-filters .term-filter').forEach(function (b) {
+        var sel = b.getAttribute('data-era') === name;
+        b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+        if (sel) on = b;
+      });
+      if (!on) return;
+      var row = on.parentNode, l = on.offsetLeft, r = l + on.offsetWidth;
+      if (l < row.scrollLeft + 16) row.scrollLeft = l - 16;
+      else if (r > row.scrollLeft + row.clientWidth - 16) row.scrollLeft = r - row.clientWidth + 16;
+    }
+    /* 누른 시대로 가는 동안에는 지나가는 시대에 표시가 깜박이지 않게 잠깐 멈춘다.
+       맨 끝 시대처럼 위까지 못 올라오는 시대를 눌렀어도, 다시 스크롤하기 전까지는 누른 시대에 표시를 둔다 */
+    var spyLock = false, spyTimer = null, pinnedEra = null;
+    function holdSpy() {
+      spyLock = true;
+      clearTimeout(spyTimer);
+      spyTimer = setTimeout(function () {
+        spyLock = false;
+        if (pinnedEra && pinnedEra.y === null) pinnedEra.y = window.scrollY;
+        queueNav();
+      }, 160);
+    }
+    function jumpToEra(sec) {
+      if (!sec) return;
+      pinnedEra = { name: sec.getAttribute('data-era'), y: null };
+      holdSpy();
+      markEraPill(pinnedEra.name);
+      sec.scrollIntoView({ block: 'start' });
     }
     /* 탭 줄이 위에 붙어 있으면 고른 연표 맨 위로 올린다 */
     function selectTimeline(mode) {
@@ -1913,7 +1966,7 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
         setTimeout(function () { row.classList.remove('tl-hit'); }, 2600);
       });
     }
-    /* 이동 막대: 연대기에서 조금 내려가면 보인다. 지금 위에 붙은 시대를 기준으로 앞뒤 시대 이름을 단다 */
+    /* 이동 막대: 연대기에서 조금 내려가면 보인다. 지금 읽는 시대를 기준으로 앞뒤 시대 이름을 단다 */
     var jumpBar = $('tl-jump'), jumpPrev = $('tl-prev'), jumpNext = $('tl-next');
     function setJump(btn, sec, word) {
       btn.hidden = !sec;
@@ -1923,22 +1976,27 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
       btn.querySelector('.tl-jump-name').textContent = nm;
       btn.setAttribute('aria-label', word + ' 시대: ' + nm);
     }
-    function updateJump() {
-      var on = typeof currentScreen !== 'undefined' && currentScreen === 'timeline' && !studyView.hidden && window.scrollY > 240;
-      jumpBar.hidden = !on;
-      if (!on) return;
-      var box = timelineBox();
+    /* 지금 읽는 시대 = 머리가 탭 줄 아래(74px)까지 올라온 마지막 시대. 맨 위에서는 첫 시대, 맨 아래까지 내리면 마지막 시대 */
+    function updateNav() {
+      var box = (typeof currentScreen !== 'undefined' && currentScreen === 'timeline' && !studyView.hidden) ? timelineBox() : null;
       var secs = box ? qsa('.tl-era', box) : [];
-      var cur = -1;
-      secs.forEach(function (sec, k) { if (sec.getBoundingClientRect().top <= 64) cur = k; });
+      if (!secs.length) { jumpBar.hidden = true; return; }
+      var cur = 0;
+      secs.forEach(function (sec, k) { if (sec.getBoundingClientRect().top <= 74) cur = k; });
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
+      if (pinnedEra && pinnedEra.y !== null && Math.abs(window.scrollY - pinnedEra.y) > 4) pinnedEra = null;
+      if (pinnedEra) secs.forEach(function (sec, k) { if (sec.getAttribute('data-era') === pinnedEra.name) cur = k; });
+      if (!spyLock) markEraPill(secs[cur].getAttribute('data-era'));
+      jumpBar.hidden = window.scrollY <= 240;
+      if (jumpBar.hidden) return;
       setJump(jumpPrev, secs[cur - 1], '이전');
       setJump(jumpNext, secs[cur + 1], '다음');
     }
-    var jumpTick = false;
-    function queueJump() {
-      if (jumpTick) return;
-      jumpTick = true;
-      window.requestAnimationFrame(function () { jumpTick = false; updateJump(); });
+    var navTick = false;
+    function queueNav() {
+      if (navTick) return;
+      navTick = true;
+      window.requestAnimationFrame(function () { navTick = false; updateNav(); });
     }
 
     function renderDictionary() {
@@ -2045,7 +2103,7 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
       studyPanels.forEach(function (p) { p.hidden = p.getAttribute('data-study-panel') !== panel; });
       if (REGION_OF[name] && activeRegion !== REGION_OF[name]) setRegion(REGION_OF[name]);
       window.scrollTo(0, 0);
-      queueJump();
+      queueNav();
     }
     function activateStudySection(section) {
       showScreen(section);
@@ -2529,11 +2587,11 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
     });
 
     [jumpPrev, jumpNext].forEach(function (btn) {
-      btn.addEventListener('click', function () { if (btn._sec) btn._sec.scrollIntoView({ block: 'start' }); });
+      btn.addEventListener('click', function () { jumpToEra(btn._sec); });
     });
     $('tl-top').addEventListener('click', function () { window.scrollTo({ top: 0 }); });
-    window.addEventListener('scroll', queueJump, { passive: true });
-    window.addEventListener('resize', queueJump);
+    window.addEventListener('scroll', function () { if (spyLock) holdSpy(); queueNav(); }, { passive: true });
+    window.addEventListener('resize', queueNav);
 
     var search = $('study-search');
     search.addEventListener('input', updateSearch);
