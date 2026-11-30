@@ -890,22 +890,68 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
 .fold-body > .composer-detail-name { margin: 0 0 8px; padding: 0; }
 .fold-card > .era-notes { margin-top: 0; }
 
-/* 연대기: 차노트 연대기처럼. 시대마다 ＋ 줄(이름 옆 회색 연도), 펼치면 시대 요약 → 사건 줄(연도 굵게 → 내용 → 오른쪽 사건 링크).
-   사건 사이는 가는 선. 넓은 화면(621px 이상)은 왼쪽 연도 칸 + 오른쪽 내용 */
-.chrono-era .row-meta { font-variant-numeric: tabular-nums; }
-.fold-body > .chrono-sum { margin: 0 0 12px; }
-.chrono-row { padding: 12px 0; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--stick) + var(--row)); }
-.chrono-row:last-child { padding-bottom: 0; }
-.chrono-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.chrono-year { color: var(--text); font-size: var(--fs-m); font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
-.chrono-tag { color: var(--muted); font-size: var(--fs-s); font-weight: 400; }
-.chrono-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-top: 2px; }
-.chrono-text { flex: 1 1 auto; min-width: 0; }
-.chrono-body .study-link.chrono-src { min-height: 0; margin-left: auto; padding: 2px 0 0; font-size: var(--fs-s); font-weight: 400; line-height: 1.6; text-align: right; }
+/* 연대기: 다른 탭(흰 카드 + ＋ 줄)과 헷갈리지 않게 종이 바탕 위 연표로 그린다. 차노트처럼 시대로 나누고, 사건은 연도 굵게 → 내용 → 오른쪽 사건 링크.
+   세로선 위에 시대마다 큰 점, 사건마다 작은 점(전체 탭의 세계사 사건은 속이 빈 회색 점). 시대 머리는 읽는 동안 탭 줄 아래에 붙는다.
+   넓은 화면(621px 이상)은 왼쪽 연도 칸 | 선 | 오른쪽 내용 */
+#study-timeline { --tl-x: 7px; --tl-in: 30px; padding-bottom: 64px; }
+.tl-mode { scroll-margin-top: var(--stick); }
+.tl-era { position: relative; padding-bottom: 16px; scroll-margin-top: var(--stick); }
+.tl-mode > .tl-era:last-child { padding-bottom: 0; }
+.tl-era::before,
+.tl-era-head::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--tl-x) - 1px); width: 2px; background: var(--rule); }
+.tl-mode > .tl-era:first-child::before,
+.tl-mode > .tl-era:first-child > .tl-era-head::after { top: 24px; }
+.tl-era-head { position: sticky; top: var(--stick); z-index: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 12px 0 8px var(--tl-in); background: var(--bg); }
+.tl-era-head::before { content: ""; position: absolute; z-index: 1; top: 17px; left: calc(var(--tl-x) - 7px); box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
+.tl-era-name { margin: 0; font-size: var(--fs-l); font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; }
+.tl-era-years { color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.tl-era-sum { margin: 0 0 4px; padding-left: var(--tl-in); color: var(--muted); font-size: var(--fs-s); line-height: 1.6; }
+.tl-events { margin: 0; padding: 0; list-style: none; }
+.tl-ev { position: relative; z-index: 0; padding: 10px 0 10px var(--tl-in); scroll-margin-top: calc(var(--stick) + 56px); }
+.tl-ev::before { content: ""; position: absolute; top: 18px; left: calc(var(--tl-x) - 5px); box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--accent); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--bg); }
+.tl-ev.world::before { border-color: var(--muted); background: var(--bg); }
+.tl-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.tl-year { color: var(--text); font-size: var(--fs-m); font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.tl-tag { color: var(--muted); font-size: var(--fs-s); }
+.tl-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.tl-text { flex: 1 1 auto; min-width: 0; }
+.tl-body .study-link.tl-src { min-height: 0; margin-left: auto; padding: 2px 0 0; font-size: var(--fs-s); font-weight: 400; line-height: 1.6; text-align: right; }
+/* 검색으로 간 사건은 잠깐 옅은 강조색 바탕 */
+.tl-ev.tl-hit::after { content: ""; position: absolute; z-index: -1; top: 2px; bottom: 2px; left: calc(var(--tl-in) - 10px); right: -10px; border-radius: 10px; background: var(--accent-soft); animation: tl-hit 2.4s ease-in forwards; }
+@keyframes tl-hit { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 @media (min-width: 621px) {
-  .chrono-row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; align-items: baseline; }
-  .chrono-body { margin-top: 0; }
+  #study-timeline { --tl-x: 170px; --tl-in: 192px; }
+  .tl-era-head,
+  .tl-ev { display: grid; grid-template-columns: 148px minmax(0, 1fr); column-gap: 44px; align-items: baseline; padding-left: 0; }
+  .tl-era-years { grid-column: 1; grid-row: 1; text-align: right; }
+  .tl-era-name { grid-column: 2; grid-row: 1; }
+  .tl-when { flex-direction: row-reverse; }
 }
+/* 연대기 이동 막대: 조금 내려가면 아래 탭 바 위에 뜬다. ‹ 이전 시대 · 맨 위 · 다음 시대 ›(알약이 아니라 모서리 14px 상자) */
+.tl-jump {
+  position: fixed;
+  left: 50%;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  z-index: 9;
+  display: flex;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  box-shadow: var(--shadow);
+}
+.tl-jump-btn { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--text); font-size: var(--fs-s); font-weight: 700; white-space: nowrap; }
+.tl-jump-btn + .tl-jump-btn { border-left: 1px solid var(--line); }
+.tl-jump-btn[hidden] + .tl-jump-btn { border-left: 0; }
+.tl-jump-btn svg { flex: 0 0 auto; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tl-jump-name { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .tl-jump-btn:hover { background: var(--summary); } }
+@media (prefers-reduced-motion: reduce) { .tl-ev.tl-hit::after { animation: none; } }
 
 /* 카드가 많으면 탭: 알약 탭 한 줄, 가로로 밀고 위에 고정 */
 .card-tabs {
@@ -976,6 +1022,12 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
     <button class="bottom-tab" id="tab-world" type="button" role="tab" aria-controls="study-view" aria-selected="false" data-screen="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4c2.6 2.4 2.6 13.6 0 16M12 4c-2.6 2.4-2.6 13.6 0 16"/></svg><span>세계사</span></button>
     <button class="bottom-tab" id="tab-timeline" type="button" role="tab" aria-controls="study-view" aria-selected="false" data-screen="timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16"/><circle cx="6" cy="7" r="1.6"/><circle cx="6" cy="17" r="1.6"/><path d="M10 7h9M10 12h6M10 17h9"/></svg><span>연대기</span></button>
     <button class="bottom-tab" id="tab-dictionary" type="button" role="tab" aria-controls="study-view" aria-selected="false" data-screen="dictionary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.5 5.3 8.3 4.8 5 5v13c3.3-.2 5.5.3 7 1.5 1.5-1.2 3.7-1.7 7-1.5V5c-3.3-.2-5.5.3-7 1.5z"/><path d="M12 6.5v13"/></svg><span>사전</span></button>
+  </nav>
+
+  <nav class="tl-jump" id="tl-jump" aria-label="연대기 이동" hidden>
+    <button class="tl-jump-btn" id="tl-prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="tl-jump-name"></span></button>
+    <button class="tl-jump-btn" id="tl-top" type="button" aria-label="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>맨 위</span></button>
+    <button class="tl-jump-btn" id="tl-next" type="button"><span class="tl-jump-name"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1746,9 +1798,9 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
     }
 
     /* ---------- 연대기 ----------
-       알약 탭: 전체 · 한국사 · 세계사. 탭마다 카드 하나, 줄 = 시대(이름 옆 회색 연도).
-       전체는 한국사 시대로 나누고 같은 때의 세계사 사건을 끼워 넣는다(연도 옆 '세계').
-       세계사는 세계사 시대(책 차례)로 나눈다. 펼치면 시대 요약, 그 아래 사건 줄 */
+       다른 탭과 헷갈리지 않게 종이 바탕 위 연표(세로선 + 점)로 그린다. 알약 탭: 전체 · 한국사 · 세계사.
+       전체는 한국사 시대로 나누고 같은 때의 세계사 사건을 끼워 넣는다(속이 빈 회색 점 + 연도 옆 '세계').
+       세계사는 세계사 시대(책 차례)로 나눈다. 시대 머리는 읽는 동안 위에 붙고, 아래 이동 막대로 앞뒤 시대·맨 위로 간다 */
     var TL_MODES = ['전체', '한국사', '세계사'];
     var timelineMode = pick(TL_MODES, savedTabs.timeline);
     function tlYear(y) {
@@ -1772,18 +1824,18 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
       return t[1] === '한국' ? koreaEraByYear(tlYear(t[0])) : null;
     }
     function chronoRow(t, i, mode) {
-      var row = el('div', 'chrono-row');
+      var row = el('li', 'tl-ev' + (mode === '전체' && t[1] === '세계' ? ' world' : ''));
       row.setAttribute('data-tl', i);
-      var when = el('div', 'chrono-when');
-      when.appendChild(el('span', 'chrono-year', t[0]));
-      if (mode === '전체' && t[1] === '세계') when.appendChild(el('span', 'chrono-tag', '세계'));
+      var when = el('div', 'tl-when');
+      when.appendChild(el('span', 'tl-year', t[0]));
+      if (mode === '전체' && t[1] === '세계') when.appendChild(el('span', 'tl-tag', '세계'));
       row.appendChild(when);
-      var body = el('div', 'chrono-body');
-      body.appendChild(el('span', 'chrono-text', t[2]));
+      var body = el('div', 'tl-body');
+      body.appendChild(el('span', 'tl-text', t[2]));
       var ref = t[3] ? resolveRef(t[3]) : null;
       if (ref) {
         var lk = createLink(ref.kind === 'era' ? ref.value.split(' · ')[1] : ref.value, ref.kind, ref.value);
-        lk.classList.add('chrono-src');
+        lk.classList.add('tl-src');
         body.appendChild(lk);
       }
       row.appendChild(body);
@@ -1803,24 +1855,30 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
         D.timeline.forEach(function (t, i) {
           if (mode === '전체' || (mode === '한국사') === (t[1] === '한국')) rows.push({ t: t, i: i });
         });
-        var card = foldCard(mode === '전체' ? '한국사 · 세계사' : mode, rows.length + '개');
-        card.setAttribute('data-timeline-card', mode);
+        var box = el('div', 'tl-mode');
+        box.setAttribute('data-timeline-card', mode);
         var region = mode === '세계사' ? '세계사' : '한국사';
         D.eras.forEach(function (era) {
           if (era.region !== region) return;
           var list = rows.filter(function (r) { return tlEraOf(r.t, mode) === era.name; });
           if (!list.length) return;
-          var row = foldRow('fold-row chrono-era', era.name.split(' · ')[1], era.years);
-          var body = el('div', 'fold-body');
-          body.appendChild(el('p', 'chrono-sum', era.summary));
-          list.forEach(function (r) { body.appendChild(chronoRow(r.t, r.i, mode)); });
-          row.appendChild(body);
-          card.appendChild(row);
+          var sec = el('section', 'tl-era');
+          sec.setAttribute('data-era', era.name);
+          var head = el('div', 'tl-era-head');
+          head.appendChild(el('h3', 'tl-era-name', era.name.split(' · ')[1]));
+          head.appendChild(el('span', 'tl-era-years', era.years));
+          sec.appendChild(head);
+          sec.appendChild(el('p', 'tl-era-sum', era.summary));
+          var ol = el('ol', 'tl-events');
+          list.forEach(function (r) { ol.appendChild(chronoRow(r.t, r.i, mode)); });
+          sec.appendChild(ol);
+          box.appendChild(sec);
         });
-        holder.appendChild(card);
+        holder.appendChild(box);
       });
       applyTimeline();
     }
+    function timelineBox() { return qsa('[data-timeline-card]').filter(function (c) { return !c.hidden; })[0]; }
     function applyTimeline() {
       qsa('#timeline-filters .term-filter').forEach(function (b) {
         var sel = b.getAttribute('data-timeline-filter') === timelineMode;
@@ -1828,28 +1886,59 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
         if (sel) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       });
       qsa('[data-timeline-card]').forEach(function (c) { c.hidden = c.getAttribute('data-timeline-card') !== timelineMode; });
+      queueJump();
     }
-    /* 탭 줄이 위에 붙어 있으면 고른 카드 맨 위로 올린다 */
+    /* 탭 줄이 위에 붙어 있으면 고른 연표 맨 위로 올린다 */
     function selectTimeline(mode) {
       timelineMode = mode;
       saveTab('timeline', mode);
       applyTimeline();
-      var card = qsa('[data-timeline-card]').filter(function (c) { return !c.hidden; })[0];
-      if (card && card.getBoundingClientRect().top < 60) card.scrollIntoView({ block: 'start' });
+      var box = timelineBox();
+      if (box && box.getBoundingClientRect().top < 60) box.scrollIntoView({ block: 'start' });
     }
-    /* 검색으로 연대기 사건에 가면: 지금 탭에 없으면 그 지역 탭으로 바꾸고, 시대 줄을 펼쳐 그 사건으로 간다 */
+    /* 검색으로 연대기 사건에 가면: 지금 탭에 없으면 그 지역 탭으로 바꾸고 그 사건으로 가서 잠깐 표시한다 */
     function revealTimeline(i) {
       var t = D.timeline[i];
       if (!t) return;
       var need = t[1] === '한국' ? '한국사' : '세계사';
       if (timelineMode !== '전체' && timelineMode !== need) { timelineMode = need; saveTab('timeline', need); applyTimeline(); }
-      var card = qsa('[data-timeline-card]').filter(function (c) { return !c.hidden; })[0];
-      var row = card && card.querySelector('[data-tl="' + i + '"]');
+      var box = timelineBox();
+      var row = box && box.querySelector('[data-tl="' + i + '"]');
       if (!row) return;
-      var era = row.closest('details');
-      qsa('.chrono-era[open]', card).forEach(function (d) { if (d !== era) d.open = false; });
-      era.open = true;
-      window.requestAnimationFrame(function () { row.scrollIntoView({ block: 'start' }); });
+      window.requestAnimationFrame(function () {
+        row.scrollIntoView({ block: 'start' });
+        row.classList.remove('tl-hit');
+        void row.offsetWidth;
+        row.classList.add('tl-hit');
+        setTimeout(function () { row.classList.remove('tl-hit'); }, 2600);
+      });
+    }
+    /* 이동 막대: 연대기에서 조금 내려가면 보인다. 지금 위에 붙은 시대를 기준으로 앞뒤 시대 이름을 단다 */
+    var jumpBar = $('tl-jump'), jumpPrev = $('tl-prev'), jumpNext = $('tl-next');
+    function setJump(btn, sec, word) {
+      btn.hidden = !sec;
+      btn._sec = sec || null;
+      if (!sec) return;
+      var nm = sec.querySelector('.tl-era-name').textContent;
+      btn.querySelector('.tl-jump-name').textContent = nm;
+      btn.setAttribute('aria-label', word + ' 시대: ' + nm);
+    }
+    function updateJump() {
+      var on = typeof currentScreen !== 'undefined' && currentScreen === 'timeline' && !studyView.hidden && window.scrollY > 240;
+      jumpBar.hidden = !on;
+      if (!on) return;
+      var box = timelineBox();
+      var secs = box ? qsa('.tl-era', box) : [];
+      var cur = -1;
+      secs.forEach(function (sec, k) { if (sec.getBoundingClientRect().top <= 64) cur = k; });
+      setJump(jumpPrev, secs[cur - 1], '이전');
+      setJump(jumpNext, secs[cur + 1], '다음');
+    }
+    var jumpTick = false;
+    function queueJump() {
+      if (jumpTick) return;
+      jumpTick = true;
+      window.requestAnimationFrame(function () { jumpTick = false; updateJump(); });
     }
 
     function renderDictionary() {
@@ -1956,6 +2045,7 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
       studyPanels.forEach(function (p) { p.hidden = p.getAttribute('data-study-panel') !== panel; });
       if (REGION_OF[name] && activeRegion !== REGION_OF[name]) setRegion(REGION_OF[name]);
       window.scrollTo(0, 0);
+      queueJump();
     }
     function activateStudySection(section) {
       showScreen(section);
@@ -2437,6 +2527,13 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
     qsa('#era-picker .term-filter').forEach(function (b) {
       b.addEventListener('click', function () { setEra(b.getAttribute('data-era-jump')); });
     });
+
+    [jumpPrev, jumpNext].forEach(function (btn) {
+      btn.addEventListener('click', function () { if (btn._sec) btn._sec.scrollIntoView({ block: 'start' }); });
+    });
+    $('tl-top').addEventListener('click', function () { window.scrollTo({ top: 0 }); });
+    window.addEventListener('scroll', queueJump, { passive: true });
+    window.addEventListener('resize', queueJump);
 
     var search = $('study-search');
     search.addEventListener('input', updateSearch);
