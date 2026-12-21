@@ -686,7 +686,7 @@ details[open] > summary { box-shadow: inset 0 -1px 0 var(--line); }
 .study-tabs { gap: 20px; }
 
 /* Bottom navigation and screen header */
-.wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.wrap { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
 /* 화면 맨 위 제목: 카드 제목보다 작게, 가운데, 양옆에 가는 두 줄. 위에 고정하지 않는다 */
 .wrap { padding-top: 0; }
 .screen-head { margin: 0 0 12px; padding: 12px 0 0; text-align: center; }
@@ -965,7 +965,11 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
   .tl-when { flex-direction: row-reverse; }
 }
 /* 연대기 이동 단추: 조금 내려가면 오른쪽 아래(아래 탭 바 위)에 아이콘만. 위에서부터 맨 위 · 이전 시대 · 다음 시대 */
-.tl-fab { position: fixed; right: max(16px, calc(50vw - 344px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 9; display: flex; flex-direction: column; gap: 8px; }
+/* 떠 있는 단추(어느 화면이든): 맨 아래 줄 = 뒤로 · 맨 위로, 연대기에서는 그 아래로 이전 시대 · 다음 시대.
+   빈 자리가 아래 글을 누르지 못하게 막지 않도록 판은 눌리지 않고 단추만 눌린다 */
+.tl-fab { position: fixed; right: max(16px, calc(50vw - 344px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 9; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.fab-row { display: flex; gap: 8px; }
+.tl-fab-btn { pointer-events: auto; }
 .tl-fab-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); box-shadow: var(--shadow); color: var(--text); }
 .tl-fab-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .tl-fab-btn:hover { background: var(--summary); } }
@@ -1140,7 +1144,10 @@ button.dq-item { cursor: pointer; }
   </nav>
 
   <div class="tl-fab" id="tl-jump" hidden>
-    <button class="tl-fab-btn" id="tl-top" type="button" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12M12 19V9M7.5 13.5L12 9l4.5 4.5"/></svg></button>
+    <div class="fab-row">
+      <button class="tl-fab-btn" id="nav-back" type="button" aria-label="뒤로" title="뒤로" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+      <button class="tl-fab-btn" id="tl-top" type="button" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12M12 19V9M7.5 13.5L12 9l4.5 4.5"/></svg></button>
+    </div>
     <button class="tl-fab-btn" id="tl-prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
     <button class="tl-fab-btn" id="tl-next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
@@ -2986,7 +2993,12 @@ button.dq-item { cursor: pointer; }
         after = fn || null;
         if (history.state && history.state.dq) history.back(); else hide();
       }
-      function leaveTo(ref) { if (ref) close(function () { cfg.go(ref); }); }
+      function leaveTo(ref) {
+        if (!ref) return;
+        /* 창에서 사건으로 갈 때 어느 창이었는지 알려 둔다: 뒤로를 누르면 그 창이 다시 열린다 */
+        if (cfg.leaving && isOpen()) cfg.leaving({ log: drawFn === drawLog, top: box.scrollTop });
+        close(function () { cfg.go(ref); });
+      }
       function head(title, count) {
         return '<div class="dq-head"><span class="dq-title">' + title + '</span>' + (count ? '<span class="dq-count">' + count + '</span>' : '')
           + '<button type="button" class="dq-close" aria-label="닫기">' + I.close + '</button></div>';
@@ -3204,7 +3216,12 @@ button.dq-item { cursor: pointer; }
         });
       }
       function openLog() { mount('퀴즈 기록', drawLog); }
-      return { menuHtml: menuHtml, refresh: refreshMenu, open: open, openLog: openLog, isOpen: isOpen };
+      /* 뒤로로 돌아올 때 창을 다시 연다. 퀴즈는 이어서 풀 문제, 기록은 보던 자리 */
+      function reopen(st) {
+        if (st.log) { openLog(); if (box) box.scrollTop = st.top || 0; }
+        else open();
+      }
+      return { menuHtml: menuHtml, refresh: refreshMenu, open: open, openLog: openLog, isOpen: isOpen, reopen: reopen };
     }
 
     /* 보기 고르기: 빈칸 문제(QUIZ)의 답과 같은 종류의 다른 답 셋을 보기로 낸다(문제마다 늘 같은 보기).
@@ -3278,6 +3295,7 @@ button.dq-item { cursor: pointer; }
       orderName: '연대기 순서',
       weakTitle: '많이 틀린 단원',
       go: function (ref) { goTo(ref.kind, ref.value); },
+      leaving: function (st) { quizLeave = st; },
       menu: function () { return document.querySelector('#home-cards .dq-menu'); }
     });
 
@@ -3448,7 +3466,9 @@ button.dq-item { cursor: pointer; }
       });
     }
     /* 이동 단추: 연대기에서 조금 내려가면 오른쪽 아래에 보인다. 앞뒤 단추는 지금 읽는 시대를 기준으로 가고, 이름은 읽어 주기·말풍선에만 둔다 */
-    var jumpBar = $('tl-jump'), jumpPrev = $('tl-prev'), jumpNext = $('tl-next');
+    var jumpBar = $('tl-jump'), jumpPrev = $('tl-prev'), jumpNext = $('tl-next'), jumpTop = $('tl-top'), navBackBtn = $('nav-back');
+    /* 뒤로: 사이트 안에서 옮겨 다닌 곳(화면 · 탭 · 링크 · 검색 결과)을 50단계까지 기억한다 */
+    var backStack = [], navBusy = false, restoring = false, quizLeave = null;
     function setJump(btn, sec, word) {
       btn.hidden = !sec;
       btn._sec = sec || null;
@@ -3461,15 +3481,19 @@ button.dq-item { cursor: pointer; }
     function updateNav() {
       var box = (typeof currentScreen !== 'undefined' && currentScreen === 'timeline' && !studyView.hidden) ? timelineBox() : null;
       var secs = box ? qsa('.tl-era', box) : [];
-      if (!secs.length) { jumpBar.hidden = true; return; }
+      var down = window.scrollY > 240;
+      jumpTop.hidden = !down;
+      navBackBtn.hidden = !backStack.length;
+      jumpBar.hidden = !down && !backStack.length;
+      if (!secs.length || !down) { jumpPrev.hidden = jumpNext.hidden = true; }
+      if (!secs.length) return;
       var cur = 0;
       secs.forEach(function (sec, k) { if (sec.querySelector('.tl-era-head').getBoundingClientRect().top <= 74) cur = k; });
       if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
       if (pinnedEra && pinnedEra.y !== null && Math.abs(window.scrollY - pinnedEra.y) > 4) pinnedEra = null;
       if (pinnedEra) secs.forEach(function (sec, k) { if (sec.getAttribute('data-era') === pinnedEra.name) cur = k; });
       if (!spyLock) markEraPill(secs[cur].getAttribute('data-era'));
-      jumpBar.hidden = window.scrollY <= 240;
-      if (jumpBar.hidden) return;
+      if (!down) return;
       setJump(jumpPrev, secs[cur - 1], '이전');
       setJump(jumpNext, secs[cur + 1], '다음');
     }
@@ -4120,6 +4144,112 @@ button.dq-item { cursor: pointer; }
     window.setInterval(renderRecords, 60000);
     /* 열 때는 늘 홈부터(사용자: 오늘의 역사가 맨 첫 화면에 보이게) */
     showScreen('home');
+
+    /* ---------- 뒤로 ----------
+       옮겨 가기 직전의 자리(화면, 지역 · 시대 탭, 사전 · 기록 · 연대기 탭, 펼친 줄, 스크롤 위치, 검색 글자와 결과)를 쌓아 두고
+       뒤로를 누르면 한 단계씩 되돌린다. 퀴즈 창에서 사건으로 갔으면 그 창도 다시 연다. 50단계까지 */
+    function openDetails() { return qsa('details[open]').filter(function (d) { return !d.closest('#dq'); }); }
+    function navSnap() {
+      return {
+        screen: currentScreen, region: activeRegion, era: activeEra, term: activeTermCategory, visit: activeVisit, tl: timelineMode,
+        y: window.scrollY,
+        open: openDetails().map(function (d) { return { el: d, id: d.id, did: d.getAttribute('data-id') }; }),
+        q: search.value, qShown: !$('study-search-results').hidden
+      };
+    }
+    function sameSnap(a, b) {
+      return a.screen === b.screen && a.region === b.region && a.era === b.era && a.term === b.term && a.visit === b.visit && a.tl === b.tl
+        && a.q === b.q && a.qShown === b.qShown && Math.abs(a.y - b.y) < 40
+        && a.open.length === b.open.length && a.open.every(function (o, i) { return o.el === b.open[i].el; });
+    }
+    function pushNav(e) {
+      var t = backStack[backStack.length - 1];
+      if (t && sameSnap(t, e)) { if (quizLeave) t.quiz = quizLeave; quizLeave = null; return; }
+      if (quizLeave) { e.quiz = quizLeave; quizLeave = null; }
+      backStack.push(e);
+      if (backStack.length > 50) backStack.shift();
+    }
+    /* moved(앞 자리): 실제로 다른 곳으로 갔는지. 없으면 늘 옮겨 간 것으로 본다 */
+    function navWrap(fn, moved) {
+      return function () {
+        if (navBusy || restoring) return fn.apply(this, arguments);
+        var before = navSnap();
+        navBusy = true;
+        try { return fn.apply(this, arguments); }
+        finally {
+          navBusy = false;
+          if (!moved || moved(before)) pushNav(before);
+          else quizLeave = null;
+          navChanged();
+        }
+      };
+    }
+    showScreen = navWrap(showScreen, function (b) { return currentScreen !== b.screen || b.y >= 40; });
+    goTo = navWrap(goTo);
+    setEra = navWrap(setEra, function (b) { return activeEra !== b.era; });
+    selectTermCategory = navWrap(selectTermCategory, function (b) { return activeTermCategory !== b.term; });
+    selectVisit = navWrap(selectVisit, function (b) { return activeVisit !== b.visit; });
+    selectTimeline = navWrap(selectTimeline, function (b) { return timelineMode !== b.tl; });
+    jumpToEra = navWrap(jumpToEra);
+
+    function goBack() {
+      var e = backStack.pop();
+      if (!e) { navChanged(); return; }
+      restoring = true;
+      try {
+        if (e.screen !== currentScreen) showScreen(e.screen);
+        if (REGION_OF[e.screen] && activeRegion !== e.region) setRegion(e.region);
+        if (REGION_OF[e.screen] && activeEra !== e.era) setEra(e.era);
+        if (activeTermCategory !== e.term) selectTermCategory(e.term);
+        if (activeVisit !== e.visit) selectVisit(e.visit);
+        if (timelineMode !== e.tl) selectTimeline(e.tl);
+        var want = e.open.map(function (o) {
+          if (o.el && document.contains(o.el)) return o.el;
+          if (o.id) return $(o.id);
+          if (o.did) return qsa('details[data-id]').filter(function (d) { return d.getAttribute('data-id') === o.did; })[0];
+          return null;
+        }).filter(Boolean);
+        openDetails().forEach(function (d) { if (want.indexOf(d) === -1) d.open = false; });
+        want.forEach(function (d) { d.open = true; });
+        if (e.q) {
+          search.value = e.q;
+          if (e.qShown) updateSearch();
+          else { $('study-search-results').hidden = true; search.setAttribute('aria-expanded', 'false'); }
+        } else closeSearch();
+        pinnedEra = null;
+        var y = e.y;
+        window.scrollTo({ top: y, behavior: 'instant' });
+        window.requestAnimationFrame(function () { window.scrollTo({ top: y, behavior: 'instant' }); });
+      } finally {
+        restoring = false;
+        navChanged();
+      }
+      if (e.quiz) dailyQuiz.reopen(e.quiz);
+    }
+    /* 휴대폰 뒤로 가기(안드로이드 뒤로 버튼 · 가장자리 밀기)도 사이트 안에서 한 단계 돌아간다.
+       돌아갈 곳이 있을 때만 브라우저 기록에 표시 하나를 남겨 두고, 표시가 빠지면 뒤로 단추처럼 돌아간다.
+       퀴즈 창이 열려 있으면 퀴즈 창이 먼저 닫힌다(창이 따로 남긴 표시). 돌아갈 곳이 없으면 평소처럼 사이트를 나간다 */
+    var navGuard = false;
+    try { navGuard = !!(history.state && history.state.hg); } catch (e) {}
+    function armGuard() {
+      if (navGuard || !backStack.length || dailyQuiz.isOpen()) return;
+      try { history.pushState({ hg: 1 }, ''); navGuard = true; } catch (e) {}
+    }
+    function navChanged() { armGuard(); queueNav(); }
+    window.addEventListener('popstate', function () {
+      var st = history.state;
+      if (st && st.hg) { navGuard = true; return; }
+      if (st && st.dq) return;
+      if (!navGuard) return;
+      navGuard = false;
+      if (backStack.length) goBack();
+      else try { history.back(); } catch (e) {}
+    });
+    navBackBtn.addEventListener('click', function (event) {
+      /* 되살린 검색 결과가 바깥 누름으로 바로 닫히지 않게 */
+      event.stopPropagation();
+      goBack();
+    });
   }());
   </script>
 </body>
