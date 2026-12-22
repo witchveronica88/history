@@ -3648,6 +3648,16 @@ button.dq-item { cursor: pointer; }
         reveal(card);
         return;
       }
+      if (kind === 'visit') {
+        var rec = records.filter(function (r) { return r.id === value; })[0];
+        if (!rec) return;
+        activateStudySection('visits');
+        if (activeVisit !== ALL && activeVisit !== regionOf(rec)) selectVisit(regionOf(rec));
+        var vrow = qsa('details.visit-row').filter(function (d) { return d.getAttribute('data-id') === value && d.offsetParent; })[0];
+        qsa('.visit-row[open]').forEach(function (o) { if (o !== vrow) o.open = false; });
+        reveal(vrow);
+        return;
+      }
       if (kind === 'era') {
         activateStudySection('eras');
         if (eraByName[value]) setRegion(eraByName[value].region);
@@ -3682,6 +3692,11 @@ button.dq-item { cursor: pointer; }
       });
       D.events.forEach(function (ev) {
         e.push({ kind: 'event', type: '사건', title: ev.title, subtitle: ev.era + ' · ' + ev.when.split(' · ')[0], value: ev.title, search: [ev.title, ev.when, ev.sum, ev.mem].concat(ev.bg, ev.dev, ev.res).join(' ') });
+      });
+      /* 인물: 오늘의 인물에 나오는 사람. 누르면 그 사람의 사건(또는 시대)으로 간다 */
+      PEOPLE.forEach(function (p) {
+        var ref = resolveRef(p[3]);
+        if (ref) e.push({ kind: ref.kind, type: '인물', title: p[0], subtitle: p[1] + ' · ' + p[3], value: ref.value, search: [p[0], p[1], p[4]].join(' ') });
       });
       var first = D.timeline[0][0], last = D.timeline[D.timeline.length - 1][0];
       e.push({ kind: 'timeline', type: '연대기', title: '역사 연대기', subtitle: first + '–' + last + ' · ' + D.timeline.length + '개 사건', value: 'timeline', search: '역사 연대기 연표 ' + D.timeline.map(function (t) { return t.join(' '); }).join(' ') });
@@ -4067,6 +4082,12 @@ button.dq-item { cursor: pointer; }
     renderTimeline();
     renderDictionary();
     renderRecords();
+    /* 검색: 방문 기록도 찾는다(누르면 기록 탭에서 그 기록을 펼친다) */
+    records.forEach(function (r) {
+      var site = r.site && SITES[r.site];
+      entries.push({ kind: 'visit', type: '기록', title: r.title, subtitle: [r.venue, r.date ? shortDate(r.date) : ''].filter(Boolean).join(' · '), value: r.id,
+        search: [r.title, r.venue, r.memo, (r.topics || []).join(' '), site ? site.name + ' ' + site.kind : ''].join(' ') });
+    });
 
     function wireTablist(buttons, activate) {
       buttons.forEach(function (button, index) {
