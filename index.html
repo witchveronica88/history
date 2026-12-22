@@ -1848,7 +1848,7 @@ button.dq-item { cursor: pointer; }
         ex: '삼별초는 무신 정권의 군사 조직이다. 고려가 몽골과 강화를 맺고 개경으로 돌아가자 이에 반대해 진도와 제주도로 옮겨 가며 1273년까지 몽골과 고려 연합군에 맞서 싸웠다.' },
       { id: 'k85', era: '한국사 · 고려', ev: '원 간섭기와 공민왕', q: '1259년 태자 시절 몽골의 쿠빌라이를 만나 강화를 맺고 1270년 개경으로 돌아온 왕은 ____이다.', a: '원종',
         ex: '원종은 태자 시절인 1259년 몽골에 가서 쿠빌라이를 만나 전쟁을 끝내기로 했다. 왕이 된 뒤 1270년 강화도에서 개경으로 돌아왔고, 이때 무신 정권도 끝났다.' },
-      { id: 'k86', era: '한국사 · 고려', ev: '원 간섭기와 공민왕', q: '원 간섭기 고려 왕의 이름 앞에는 원나라에 충성한다는 뜻의 ____ 자가 붙었다.', a: '충',
+      { id: 'k86', era: '한국사 · 고려', ev: '원 간섭기와 공민왕', q: '원 간섭기 고려 왕의 이름 앞에는 원나라를 잘 섬기겠다는 뜻의 ____ 자가 붙었다.', a: '충',
         ex: '원 간섭기 고려 왕은 원나라 공주와 혼인해 원나라 황제의 사위가 되었다. 왕의 이름 앞에는 \'충성한다\'는 뜻의 \'충\' 자가 붙어 충렬왕, 충선왕, 충숙왕처럼 불렸다.' },
       { id: 'k19', era: '한국사 · 고려', ev: '원 간섭기와 공민왕', q: '공민왕이 1356년 ____를 공격해 철령 이북 땅을 되찾았다.', a: '쌍성총관부',
         ex: '쌍성총관부는 원나라가 고려의 동북쪽 땅(지금의 함경도 남부)을 다스리려고 둔 관청이다. 1356년 공민왕이 이곳을 공격해 철령 이북 땅을 되찾았다. 이때 그 지역 출신인 이성계 집안이 고려 편에 섰다.' },
@@ -3862,7 +3862,9 @@ button.dq-item { cursor: pointer; }
       var thumb;
       if (site && site.photo) {
         thumb = el('img', 'visit-thumb');
-        thumb.src = site.photo.file;
+        /* 목록에는 작은 사진(images/thumb/, 168×126)을 쓴다. 없으면 큰 사진 */
+        thumb.src = site.photo.file.replace('images/', 'images/thumb/');
+        thumb.onerror = function () { this.onerror = null; this.src = site.photo.file; };
         thumb.alt = '';
         thumb.loading = 'lazy';
         thumb.decoding = 'async';
@@ -4141,7 +4143,12 @@ button.dq-item { cursor: pointer; }
       renderLeftover();
       showToast('지웠다');
     });
-    window.setInterval(renderRecords, 60000);
+    /* 날짜가 바뀌면(자정이 지나면) 예정 · D-day 표시를 다시 그린다. 같은 날에는 다시 그리지 않는다(읽던 기록이 접히지 않게) */
+    var recordsDay = todayKR();
+    window.setInterval(function () {
+      var d = todayKR();
+      if (d !== recordsDay) { recordsDay = d; renderRecords(); }
+    }, 60000);
     /* 열 때는 늘 홈부터(사용자: 오늘의 역사가 맨 첫 화면에 보이게) */
     showScreen('home');
 
