@@ -10,6 +10,8 @@
   <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
   <meta name="description" content="역사 공부와 박물관·유적지 방문 기록">
   <title>역사</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
   <style>
 
 :root {--fs-xl:24px;--fs-l:18px;--fs-m:16px;--fs-s:14px;
@@ -79,7 +81,7 @@ body {
   overflow-wrap: break-word;
   background: var(--bg);
   color: var(--text);
-  font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   font-size: var(--fs-m);
   font-weight: 400;
   line-height: 1.6;
@@ -976,6 +978,11 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
    빈 자리가 아래 글을 누르지 못하게 막지 않도록 판은 눌리지 않고 단추만 눌린다 */
 .tl-fab { position: fixed; right: max(16px, calc(50vw - 344px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 9; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
 .fab-row { display: flex; gap: 8px; }
+/* 아래로 읽는 동안에는 글과 ＋를 가리지 않게 숨고, 위로 조금 올리면 다시 나온다 */
+.tl-fab { transition: opacity .18s, transform .18s, visibility 0s; }
+.tl-fab.away { visibility: hidden; opacity: 0; transform: translateY(12px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
+.tl-fab.away .tl-fab-btn { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .tl-fab, .tl-fab.away { transition: none; } }
 .tl-fab-btn { pointer-events: auto; }
 .tl-fab-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); box-shadow: var(--shadow); color: var(--text); }
 .tl-fab-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -3703,6 +3710,16 @@ button.dq-item { cursor: pointer; }
       setJump(jumpPrev, secs[cur - 1], '이전');
       setJump(jumpNext, secs[cur + 1], '다음');
     }
+    /* 떠 있는 단추 숨기기: 손으로 24px 내리면 숨고, 12px 올리거나 맨 아래에 닿거나 다른 곳으로 옮겨 가면 나온다 */
+    var fabHand = false, fabLast = 0, fabTurn = 0;
+    function fabShow() { jumpBar.classList.remove('away'); fabHand = false; fabLast = fabTurn = window.scrollY; }
+    function fabScroll() {
+      var end = document.documentElement.scrollHeight - window.innerHeight, y = Math.min(Math.max(window.scrollY, 0), end);
+      if ((y > fabLast) !== (fabLast > fabTurn)) fabTurn = fabLast;
+      fabLast = y;
+      if (y <= 0 || y >= end - 4 || fabTurn - y > 12) jumpBar.classList.remove('away');
+      else if (fabHand && y - fabTurn > 24 && !jumpBar.querySelector(':focus-visible')) jumpBar.classList.add('away');
+    }
     var navTick = false;
     function queueNav() {
       if (navTick) return;
@@ -4336,7 +4353,13 @@ button.dq-item { cursor: pointer; }
       btn.addEventListener('click', function () { jumpToEra(btn._sec); });
     });
     $('tl-top').addEventListener('click', function () { window.scrollTo({ top: 0 }); });
-    window.addEventListener('scroll', function () { if (spyLock) holdSpy(); queueNav(); }, { passive: true });
+    window.addEventListener('scroll', function () { if (spyLock) holdSpy(); fabScroll(); queueNav(); }, { passive: true });
+    /* 손가락 · 휠 · 자판으로 내린 것만 읽는 것으로 본다. 단추나 링크가 화면을 옮긴 것은 세지 않는다 */
+    ['touchmove', 'wheel'].forEach(function (t) { window.addEventListener(t, function () { fabHand = true; }, { passive: true }); });
+    window.addEventListener('keydown', function (event) {
+      if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| )$/.test(event.key)) fabHand = true;
+    });
+    document.addEventListener('click', function () { fabHand = false; }, true);
     window.addEventListener('resize', queueNav);
 
     var search = $('study-search');
@@ -4480,7 +4503,7 @@ button.dq-item { cursor: pointer; }
       if (navGuard || !backStack.length || dailyQuiz.isOpen()) return;
       try { history.pushState({ hg: 1 }, ''); navGuard = true; } catch (e) {}
     }
-    function navChanged() { armGuard(); queueNav(); }
+    function navChanged() { armGuard(); fabShow(); queueNav(); }
     window.addEventListener('popstate', function () {
       var st = history.state;
       if (st && st.hg) { navGuard = true; return; }
