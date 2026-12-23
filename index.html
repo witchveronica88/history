@@ -823,7 +823,9 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
 
 .fold-row { border-top: 1px solid var(--line); scroll-margin-top: var(--stick); }
 .fold-card { scroll-margin-top: var(--stick); }
-.fold-head + .fold-row { border-top: 0; }
+.fold-head + .fold-row,
+.fold-head + .term-col > .fold-row:first-child { border-top: 0; }
+.term-col + .term-col > .fold-row:first-child { border-top: 1px solid var(--line); }
 .fold-row > summary {
   display: flex;
   min-height: var(--row);
@@ -837,8 +839,10 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
 .row-year,
 .card-badge { font-variant-numeric: tabular-nums; }
 .row-year { flex: 0 0 auto; color: var(--muted); font-size: var(--fs-s); font-weight: 400; }
-.fold-card > .fold-row[open] { box-shadow: inset 3px 0 0 var(--bar); }
-.fold-card > .fold-row[open] > summary {
+.fold-card > .fold-row[open],
+.term-col > .fold-row[open] { box-shadow: inset 3px 0 0 var(--bar); }
+.fold-card > .fold-row[open] > summary,
+.term-col > .fold-row[open] > summary {
   position: sticky;
   top: var(--stick);
   z-index: 3;
@@ -967,17 +971,17 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
 #study-timeline { color: var(--on-bg); --tl-x: 7px; --tl-in: 36px; padding-bottom: 64px; }
 .tl-mode { scroll-margin-top: var(--stick); }
 .tl-era { position: relative; padding: 28px 0 8px; }
-.tl-mode > .tl-era:first-child { padding-top: 4px; }
+.tl-mode > .tl-era:first-of-type { padding-top: 4px; }
 .tl-mode > .tl-era:last-child { padding-bottom: 0; }
 .tl-era::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--tl-x) - 1px); width: 2px; background: var(--chip-line); }
-.tl-mode > .tl-era:first-child::before { top: 29px; }
-.tl-era-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 8px calc(var(--tl-in) - 17px); padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: var(--shadow); color: var(--text); scroll-margin-top: calc(var(--stick) + 8px); }
+.tl-mode > .tl-era:first-of-type::before { top: 29px; }
+.tl-era-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 8px calc(var(--tl-in) - 17px); padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: var(--shadow); color: var(--text); scroll-margin-top: calc(var(--stick) + var(--ax, 0px) + 8px); }
 .tl-era-head::before { content: ""; position: absolute; top: 20px; left: calc(var(--tl-x) - var(--tl-in) + 8px); box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; background: var(--bar); box-shadow: 0 0 0 3px var(--bg); }
 .tl-era-name { margin: 0; font-size: var(--fs-l); font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; }
 .tl-era-years { color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .tl-era-sum { flex: 1 0 100%; margin: 4px 0 0; color: var(--muted); font-size: var(--fs-s); line-height: 1.6; }
 .tl-events { margin: 0; padding: 0; list-style: none; }
-.tl-ev { position: relative; z-index: 0; padding: 12px 0 12px var(--tl-in); scroll-margin-top: calc(var(--stick) + 12px); }
+.tl-ev { position: relative; z-index: 0; padding: 12px 0 12px var(--tl-in); scroll-margin-top: calc(var(--stick) + var(--ax, 0px) + 12px); }
 .tl-ev::before { content: ""; position: absolute; top: 20px; left: calc(var(--tl-x) - 5px); box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--bar); border-radius: 50%; background: var(--bar); box-shadow: 0 0 0 3px var(--bg); }
 .tl-ev.world::before { border-color: var(--on-bg-muted); background: var(--bg); }
 .tl-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
@@ -999,7 +1003,7 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
 /* 연대기 이동 단추: 조금 내려가면 오른쪽 아래(아래 탭 바 위)에 아이콘만. 위에서부터 맨 위 · 이전 시대 · 다음 시대 */
 /* 떠 있는 단추(어느 화면이든): 맨 아래 줄 = 뒤로 · 맨 위로, 연대기에서는 그 아래로 이전 시대 · 다음 시대.
    빈 자리가 아래 글을 누르지 못하게 막지 않도록 판은 눌리지 않고 단추만 눌린다 */
-.tl-fab { position: fixed; right: max(16px, calc(50vw - 344px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 9; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.tl-fab { position: fixed; right: max(16px, calc(50vw - var(--max-w) / 2 + 16px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 9; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
 .fab-row { display: flex; gap: 8px; }
 /* 아래로 읽는 동안에는 글과 ＋를 가리지 않게 숨고, 위로 조금 올리면 다시 나온다 */
 .tl-fab { transition: opacity .18s, transform .18s, visibility 0s; }
@@ -1138,6 +1142,60 @@ button.dq-item { cursor: pointer; }
   .dq-btn:not(.dq-go):hover, .dq-day:hover, button.dq-item:hover, .dq-opts button:not(:disabled):hover, .dq-ord button:not(:disabled):hover { background: var(--summary); }
   .dq-close:hover { color: var(--on-bg); }
 }
+/* ---------- 태블릿 가로 · 컴퓨터 ----------
+   폭 900px 이상(높이 480px 이상이라 휴대폰을 눕혔을 때는 빠진다). 왼쪽 목록에서 누르면 오른쪽 읽는 칸(.pane)에 내용이 나온다.
+   펼침 상태는 휴대폰과 같은 details[open]이고, 펼친 내용만 읽는 칸으로 옮긴다(syncPanes). 조건을 바꾸면 스크립트의 WIDE도 같이 바꾼다 */
+.split-list, .term-col { display: contents; }
+.tl-ax { display: none; }
+@media (min-width: 900px) and (min-height: 480px) {
+  :root { --max-w: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(300px, 36%) minmax(0, 1fr); gap: 16px; align-items: start; scroll-margin-top: 60px; }
+  .split-list { position: sticky; top: 60px; display: grid; gap: 16px; min-width: 0; max-height: calc(100vh - 142px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; border-radius: var(--radius); scrollbar-width: thin; scrollbar-color: var(--chip-line) transparent; }
+  .split-list .era-photo img { aspect-ratio: 3 / 1; }
+  .split-list summary::after, .split-list .visit-plus { display: none; }
+  .split-list .fold-card > .fold-row[open] > summary { position: static; box-shadow: inset 3px 0 0 var(--bar); }
+  .split-list .fold-row { scroll-margin: 8px 0; }
+  .pane { min-width: 0; overflow: clip; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .pane-head { position: sticky; top: var(--stick); z-index: 3; display: flex; min-height: var(--row); align-items: baseline; gap: 4px 12px; padding: 12px var(--pad); border-bottom: 1px solid var(--line); background: var(--card); }
+  .pane-head h3 { min-width: 0; margin: 0; font-size: var(--fs-l); font-weight: 700; line-height: 1.5; letter-spacing: -0.02em; }
+  .pane-head span { flex: 0 0 auto; margin-left: auto; color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+  .pane .record-photo { width: 100%; margin: 0; aspect-ratio: 21 / 9; }
+  .pane .inner-row { scroll-margin-top: calc(var(--stick) + var(--outer, var(--row))); }
+  .pane .inner-row[open] > summary { top: calc(var(--stick) + var(--outer, var(--row))); box-shadow: 0 1px 0 var(--line); }
+  /* 홈: 왼쪽 퀴즈 · 이어서 보기 · 오늘의 인물, 오른쪽 오늘의 역사 */
+  #home-cards { grid-template-columns: minmax(300px, 36%) minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  #home-cards > * { grid-column: 1; }
+  #home-cards > .home-history { grid-column: 2; grid-row: 1 / span 3; }
+  #home-cards .era-photo img { aspect-ratio: 2 / 1; }
+  /* 사전: 뜻이 짧아 읽는 칸 없이 두 칸 목록으로, 누른 자리에서 펼친다 */
+  #dictionary-list .fold-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  #dictionary-list .fold-head { grid-column: 1 / -1; }
+  .term-col { display: block; min-width: 0; }
+  .term-col + .term-col > .fold-row:first-child { border-top: 0; }
+  .term-col > .fold-row:last-child { border-bottom: 1px solid var(--line); }
+  .term-col + .term-col { align-self: stretch; border-left: 1px solid var(--line); }
+  /* 연대기: 한국사 · 세계사 보기는 가운데 860px. 전체 보기는 가운데 선을 두고 왼쪽 한국, 오른쪽 세계 */
+  .tl-mode { width: 100%; max-width: 860px; margin: 0 auto; }
+  .tl-both { --ax: 36px; --tl-x: 50%; max-width: none; }
+  .tl-ax { position: sticky; top: var(--stick); z-index: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; height: var(--ax); align-items: center; background: var(--bg); color: var(--on-bg-muted); font-size: var(--fs-s); font-weight: 700; }
+  .tl-ax span:first-child { text-align: right; }
+  .tl-both .tl-era-head { width: min(100%, 520px); margin: 0 auto 8px; justify-content: center; text-align: center; }
+  .tl-both .tl-era-head::before { display: none; }
+  .tl-both .tl-ev { display: block; width: calc(50% - 28px); padding: 12px 0; }
+  .tl-both .tl-ev::before { left: calc(100% + 23px); }
+  .tl-both .tl-ev:not(.world) { text-align: right; }
+  .tl-both .tl-ev:not(.world) .tl-when, .tl-both .tl-ev:not(.world) .tl-body { justify-content: flex-end; }
+  .tl-both .tl-ev.world { margin-left: auto; }
+  .tl-both .tl-ev.world::before { left: -33px; }
+  .tl-both .tl-when { flex-direction: row; }
+  .tl-both .tl-tag { display: none; }
+  .tl-both .tl-text { flex: 0 1 auto; }
+  .tl-both .tl-body .study-link.tl-src { margin-left: 0; }
+  .tl-both .tl-ev.tl-hit::after { right: -10px; left: -10px; }
+}
+@supports (height: 100dvh) {
+  @media (min-width: 900px) and (min-height: 480px) { .split-list { max-height: calc(100dvh - 142px - env(safe-area-inset-bottom, 0px)); } }
+}
   </style>
 </head>
 <body>
@@ -1160,8 +1218,11 @@ button.dq-item { cursor: pointer; }
           <button class="btn-danger" id="leftover-clear" type="button">지우기</button>
         </div>
       </div>
-      <section class="records" id="records-panel" aria-live="polite">
-        <div class="empty" id="empty" role="status"><strong>기록한 방문이 아직 없다</strong></div>
+      <section class="records split" id="records-panel" aria-live="polite">
+        <div class="split-list" id="visit-list">
+          <div class="empty" id="empty" role="status"><strong>기록한 방문이 아직 없다</strong></div>
+        </div>
+        <section class="pane" id="visit-pane" hidden></section>
       </section>
     </section>
 
@@ -1172,7 +1233,10 @@ button.dq-item { cursor: pointer; }
 
       <section class="study-panel" id="study-eras" data-study-panel="eras">
         <nav class="term-filters card-tabs" id="era-picker" aria-label="시대 선택"></nav>
-        <div class="era-overviews" id="era-overviews"></div>
+        <div class="era-overviews split" id="era-overviews">
+          <div class="split-list" id="era-list"></div>
+          <section class="pane" id="era-pane" hidden></section>
+        </div>
       </section>
 
       <section class="study-panel" id="study-timeline" data-study-panel="timeline" hidden>
@@ -2775,7 +2839,7 @@ button.dq-item { cursor: pointer; }
     }
 
     function renderEras() {
-      var holder = $('era-overviews');
+      var holder = $('era-list');
       var picker = $('era-picker');
       D.eras.forEach(function (era, i) {
         var short = era.name.split(' · ')[1];
@@ -3012,6 +3076,7 @@ button.dq-item { cursor: pointer; }
         var lk = homeLink(v);
         if (lk) c1.appendChild(lk);
       });
+      c1.classList.add('home-history');
       box.appendChild(c1);
 
       var p = PEOPLE[n % PEOPLE.length];
@@ -3730,8 +3795,15 @@ button.dq-item { cursor: pointer; }
         D.timeline.forEach(function (t, i) {
           if (mode === '전체' || (mode === '한국사') === (t[1] === '한국')) rows.push({ t: t, i: i });
         });
-        var box = el('div', 'tl-mode');
+        var box = el('div', 'tl-mode' + (mode === '전체' ? ' tl-both' : ''));
         box.setAttribute('data-timeline-card', mode);
+        /* 넓은 화면의 전체 보기: 가운데 선 왼쪽은 한국, 오른쪽은 세계 */
+        if (mode === '전체') {
+          var ax = el('div', 'tl-ax');
+          ax.appendChild(el('span', '', '한국'));
+          ax.appendChild(el('span', '', '세계'));
+          box.appendChild(ax);
+        }
         var region = mode === '세계사' ? '세계사' : '한국사';
         D.eras.forEach(function (era) {
           if (era.region !== region) return;
@@ -3858,8 +3930,8 @@ button.dq-item { cursor: pointer; }
       jumpBar.hidden = !down && !backStack.length;
       if (!secs.length || !down) { jumpPrev.hidden = jumpNext.hidden = true; }
       if (!secs.length) return;
-      var cur = 0;
-      secs.forEach(function (sec, k) { if (sec.querySelector('.tl-era-head').getBoundingClientRect().top <= 74) cur = k; });
+      var cur = 0, axis = box.querySelector('.tl-ax'), line = 74 + (axis ? axis.offsetHeight : 0);
+      secs.forEach(function (sec, k) { if (sec.querySelector('.tl-era-head').getBoundingClientRect().top <= line) cur = k; });
       if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
       if (pinnedEra && pinnedEra.y !== null && Math.abs(window.scrollY - pinnedEra.y) > 4) pinnedEra = null;
       if (pinnedEra) secs.forEach(function (sec, k) { if (sec.getAttribute('data-era') === pinnedEra.name) cur = k; });
@@ -3900,7 +3972,10 @@ button.dq-item { cursor: pointer; }
         panel.hidden = cat !== activeTermCategory;
         var catTerms = D.terms.filter(function (t) { return t.category === cat; });
         var termList = foldCard(cat, catTerms.length + '개');
-        catTerms.forEach(function (t) {
+        /* 넓은 화면에서 두 칸으로 놓이게 앞 절반 · 뒤 절반을 묶는다(휴대폰에서는 묶음이 없는 것처럼 한 줄) */
+        var cols = [el('div', 'term-col'), el('div', 'term-col')];
+        cols.forEach(function (c) { termList.appendChild(c); });
+        catTerms.forEach(function (t, k) {
           var row = foldRow('fold-row term-item', t.name);
           row.setAttribute('data-category', cat);
           row.setAttribute('data-dictionary-card', t.name);
@@ -3926,12 +4001,105 @@ button.dq-item { cursor: pointer; }
             body.appendChild(rb);
           }
           row.appendChild(body);
-          termList.appendChild(row);
+          cols[k < Math.ceil(catTerms.length / 2) ? 0 : 1].appendChild(row);
         });
         panel.appendChild(termList);
         list.appendChild(panel);
       });
     }
+
+    /* ---------- 넓은 화면(태블릿 가로 · 컴퓨터): 왼쪽 목록 + 오른쪽 읽는 칸 ----------
+       펼친 줄(details[open])의 내용만 읽는 칸으로 옮기고, 좁아지면 제자리로 돌려놓는다. 그래서 검색 · 링크 · 뒤로가 휴대폰과 똑같이 움직인다.
+       목록에서는 한 번에 한 줄만 고르고, 고른 줄이 없으면 첫 줄(시대 특징 · 맨 위 기록)을 보여 준다. 조건은 CSS와 같다 */
+    var WIDE = window.matchMedia('(min-width: 900px) and (min-height: 480px)');
+    var lastRow = null;
+    function emptyPane(pane) {
+      if (pane._row) pane._parts.forEach(function (n) { pane._row.appendChild(n); });
+      pane._row = pane._parts = null;
+      pane.textContent = '';
+    }
+    function fillPane(pane, row) {
+      if (pane._row === row) return;
+      emptyPane(pane);
+      if (!row) return;
+      var sm = row.querySelector('summary');
+      var name = sm.querySelector('strong').textContent;
+      var side = sm.querySelector('.row-year, .visit-date, .row-meta');
+      var head = el('div', 'pane-head');
+      head.appendChild(el('h3', '', name));
+      if (side) head.appendChild(el('span', '', side.textContent));
+      /* 줄 종류에 따라 다른 칸 폭이 읽는 칸에서도 맞게 줄의 클래스를 그대로 준다 */
+      var body = el('div', row.className.replace('fold-row', 'pane-body'));
+      pane._row = row;
+      pane._parts = Array.prototype.slice.call(row.children).filter(function (n) { return n !== sm; });
+      pane._parts.forEach(function (n) { body.appendChild(n); });
+      pane.setAttribute('aria-label', name);
+      pane.appendChild(head);
+      pane.appendChild(body);
+    }
+    function syncPanes() {
+      qsa('.split').forEach(function (box) {
+        var pane = box.querySelector('.pane');
+        var rows = WIDE.matches ? qsa('.split-list .fold-row', box).filter(function (d) { return !d.closest('.fold-card').hidden; }) : [];
+        var open = rows.filter(function (d) { return d.open; });
+        var row = open.indexOf(lastRow) !== -1 ? lastRow : open[0] || rows[0] || null;
+        if (row && !open.length) row._auto = true;
+        rows.forEach(function (d) { if (d.open !== (d === row)) d.open = d === row; });
+        fillPane(pane, row);
+        /* 저절로 보여 준 첫 줄은 좁아지면 다시 접는다. 직접 고른 줄은 펼친 채로 둔다 */
+        if (!WIDE.matches) qsa('.split-list .fold-row[open]', box).forEach(function (d) { if (d._auto) d.open = d._auto = false; });
+        pane.hidden = !row;
+        var head = row && pane.querySelector('.pane-head');
+        if (head && head.offsetHeight) pane.style.setProperty('--outer', head.offsetHeight + 'px');
+      });
+    }
+    /* 탭 줄이 위에 붙어 있을 때 다른 것을 고르면 그 처음으로 올린다 */
+    function cardTop(card) {
+      if (!card) return;
+      var list = WIDE.matches && card.closest('.split-list');
+      var box = list ? list.parentNode : card;
+      if (list) list.scrollTop = 0;
+      if (box.getBoundingClientRect().top < 60) box.scrollIntoView({ block: 'start' });
+    }
+    /* 검색 · 링크로 왔을 때: 목록에서 그 줄이 보이게 하고 읽는 칸 처음으로 간다 */
+    function revealWide(target) {
+      var list = WIDE.matches && target.closest('.split-list');
+      if (!list) return false;
+      if (target.classList.contains('fold-row')) { lastRow = target; target._auto = false; }
+      syncPanes();
+      window.requestAnimationFrame(function () {
+        target.focus({ preventScroll: true });
+        list.parentNode.scrollIntoView({ block: 'start' });
+        var a = target.getBoundingClientRect(), b = list.getBoundingClientRect();
+        if (!target.classList.contains('fold-row')) list.scrollTop = 0;
+        else if (a.top < b.top || a.bottom > b.bottom) list.scrollTop += a.top - b.top - (b.height - a.height) / 2;
+      });
+      return true;
+    }
+    document.addEventListener('toggle', function (event) {
+      var d = event.target;
+      if (!WIDE.matches || !d.classList || !d.classList.contains('fold-row') || !d.closest('.split-list')) return;
+      if (d.open) syncPanes();
+    }, true);
+    /* 고른 줄을 또 눌러도 닫지 않는다. 다른 줄을 고르면 읽는 칸 처음부터 보인다 */
+    document.addEventListener('click', function (event) {
+      var sm = WIDE.matches && event.target.closest ? event.target.closest('.split-list summary') : null;
+      if (!sm) return;
+      event.preventDefault();
+      var row = sm.parentNode, box = row.closest('.split');
+      row._auto = false;
+      if (!row.open) { lastRow = row; row.open = true; syncPanes(); }
+      if (box.getBoundingClientRect().top < 60) box.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    /* 태블릿을 돌리면 읽던 줄로 간다 */
+    function turnWide() {
+      var read = window.scrollY > 60;
+      syncPanes();
+      if (!read || !lastRow || !lastRow.open || !lastRow.offsetParent) return;
+      (WIDE.matches ? lastRow.closest('.split') : lastRow).scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    if (WIDE.addEventListener) WIDE.addEventListener('change', turnWide);
+    else WIDE.addListener(turnWide);
 
     /* ---------- study: region ---------- */
     function setRegion(r) {
@@ -3961,7 +4129,8 @@ button.dq-item { cursor: pointer; }
         if (!g.hidden && !card) card = g;
       });
       if (tab) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      if (card && card.getBoundingClientRect().top < 60) card.scrollIntoView({ block: 'start' });
+      syncPanes();
+      cardTop(card);
     }
 
     /* ---------- study: navigation ---------- */
@@ -3989,6 +4158,7 @@ button.dq-item { cursor: pointer; }
       studyView.hidden = name === 'visits';
       studyPanels.forEach(function (p) { p.hidden = p.getAttribute('data-study-panel') !== panel; });
       if (REGION_OF[name] && activeRegion !== REGION_OF[name]) setRegion(REGION_OF[name]);
+      syncPanes();
       window.scrollTo(0, 0);
       queueNav();
     }
@@ -4006,6 +4176,7 @@ button.dq-item { cursor: pointer; }
     function reveal(target) {
       if (!target) return;
       if ('open' in target) target.open = true;
+      if (revealWide(target)) return;
       window.requestAnimationFrame(function () {
         target.focus({ preventScroll: true });
         target.scrollIntoView({ block: 'start' });
@@ -4236,7 +4407,7 @@ button.dq-item { cursor: pointer; }
     var ALL = '전체';
     var activeVisit = savedTabs.visit || '';
     function regionOf(r) { return (r.venue || '').split(' ')[0] || '기타'; }
-    var recordsPanel = $('records-panel');
+    var recordsPanel = $('visit-list');
     var emptyBox = $('empty');
     /* 기록 한 줄: [작은 사진][이름 / 장소][날짜 ＋]. 펼치면 큰 사진과 안쪽 ＋ 줄 */
     function innerRow(name, meta) {
@@ -4408,6 +4579,7 @@ button.dq-item { cursor: pointer; }
       return row;
     }
     function renderRecords() {
+      emptyPane($('visit-pane'));
       qsa('.record-group', recordsPanel).forEach(function (n) { n.remove(); });
       var today = todayKR();
       records.forEach(function (r) { r._status = statusOf(r, today); });
@@ -4460,6 +4632,7 @@ button.dq-item { cursor: pointer; }
       });
       qsa('[data-visit-group]').forEach(function (c) { c.hidden = activeVisit !== ALL && c.getAttribute('data-visit-group') !== activeVisit; });
       renderLeftover();
+      syncPanes();
     }
     /* 탭 줄이 위에 붙어 있으면 고른 카드 맨 위로 올린다 */
     function selectVisit(key) {
@@ -4467,7 +4640,7 @@ button.dq-item { cursor: pointer; }
       saveTab('visit', key);
       applyVisitTab();
       var card = qsa('[data-visit-group]').filter(function (c) { return !c.hidden; })[0];
-      if (card && card.getBoundingClientRect().top < 60) card.scrollIntoView({ block: 'start' });
+      cardTop(card);
     }
 
     /* ---------- init + events ---------- */
@@ -4538,7 +4711,7 @@ button.dq-item { cursor: pointer; }
     /* 위에 붙어 있던 제목을 눌러 접으면 화면을 제목 자리로 돌린다 */
     document.addEventListener('click', function (event) {
       var sm = event.target.closest('summary');
-      if (!sm || !sm.parentNode.open) return;
+      if (!sm || event.defaultPrevented || !sm.parentNode.open) return;
       var d = sm.parentNode;
       if (sm.getBoundingClientRect().top - d.getBoundingClientRect().top < 1) return;
       window.requestAnimationFrame(function () { d.scrollIntoView({ block: 'start' }); });
@@ -4638,6 +4811,7 @@ button.dq-item { cursor: pointer; }
         }).filter(Boolean);
         openDetails().forEach(function (d) { if (want.indexOf(d) === -1) d.open = false; });
         want.forEach(function (d) { d.open = true; });
+        syncPanes();
         if (e.q) {
           search.value = e.q;
           if (e.qShown) updateSearch();
