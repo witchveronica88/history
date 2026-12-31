@@ -696,17 +696,12 @@ details[open] > summary { box-shadow: inset 0 -1px 0 var(--line); }
 .related-block + .photo-credit { margin-top: 16px; }
 .event-body .related-label { min-width: 4.5em; }
 /* 홈 카드(아트 · 클래식과 같은 차례): 머리(오늘의 ○○ + 배지) → 사진 → 글 → 맨 아래 '○○ 보기 →' 줄 */
-.home-top { display: flex; align-items: center; gap: 16px; }
-.home-top > div { flex: 1 1 0; min-width: 0; }
-.home-thumb { flex: 0 0 auto; width: 88px; height: 110px; border-radius: 8px; object-fit: cover; background: var(--line); }
-.home-title { display: block; font-size: var(--fs-m); font-weight: 700; }
-.home-meta { display: block; margin-top: 4px; color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .home-credit { color: var(--muted); font-size: var(--fs-xxs); }
 .home-credit a { color: inherit; }
 .home-link { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--pad); border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: var(--fs-m); font-weight: 700; line-height: 1.35; text-align: left; }
 .home-link::after { content: "→"; color: var(--muted); font-weight: 400; }
 @media (hover: hover) { .home-link:hover { background: var(--summary); } }
-/* 홈: 맨 위 오늘의 퀴즈 버튼 둘, 그 아래 Today’s History · Today’s Person. 카드는 접지 않고 바로 보인다 */
+/* 홈: 맨 위 오늘의 퀴즈 버튼 둘, 그 아래 Today’s History 카드 한 장. 접지 않고 바로 보인다 */
 .home-body { padding: var(--pad); }
 .home-body > p { margin: 12px 0 0; }
 .day-row { padding: 12px 0; border-top: 1px solid var(--line); }
@@ -1167,11 +1162,17 @@ button.dq-item { cursor: pointer; }
   .pane .record-photo { width: 100%; margin: 0; aspect-ratio: 21 / 9; }
   .pane .inner-row { scroll-margin-top: calc(var(--stick) + var(--outer, var(--row))); }
   .pane .inner-row[open] > summary { top: calc(var(--stick) + var(--outer, var(--row))); box-shadow: 0 1px 0 var(--line); }
-  /* 홈: 왼쪽 퀴즈 · Today’s Person, 오른쪽 Today’s History */
-  #home-cards { grid-template-columns: minmax(300px, 36%) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
-  #home-cards > * { grid-column: 1; }
-  #home-cards > .home-history { grid-column: 2; grid-row: 1 / span 2; }
-  #home-cards .era-photo img { aspect-ratio: 2 / 1; }
+  /* 홈: 왼쪽에 퀴즈 버튼과 글, 오른쪽 벽에 사진을 자르지 않고 크게 건다(아트와 같은 배치). 사진 높이는 한 화면에 들어오게 맞춘다. 글 카드는 머리 · 글 · 줄을 이어 붙여 만든다 */
+  #home-cards { --photo-max: max(240px, 100vh - 264px); grid-template-columns: minmax(300px, 36%) minmax(0, 1fr); grid-template-rows: repeat(8, auto) 1fr; gap: 0 16px; align-items: start; }
+  @supports (height: 100svh) { #home-cards { --photo-max: max(240px, 100svh - 264px); } }
+  #home-cards > .dq-menu { margin-bottom: 16px; }
+  .home-history { display: contents; }
+  .home-history > * { grid-column: 1; border: solid var(--line); border-width: 0 1px; background: var(--card); }
+  .home-history > .fold-head { border-width: 1px; border-radius: var(--radius) var(--radius) 0 0; }
+  .home-history > .home-link { border-top-width: 1px; }
+  .home-history > :last-child { border-bottom-width: 1px; border-radius: 0 0 var(--radius) var(--radius); }
+  .home-history > .era-photo { grid-column: 2; grid-row: 1 / -1; justify-self: center; overflow: hidden; border: 0; border-radius: 8px; }
+  .home-history > .era-photo img { width: auto; max-width: 100%; height: auto; max-height: var(--photo-max); aspect-ratio: auto; }
   /* 사전: 뜻이 짧아 읽는 칸 없이 두 칸 목록으로, 누른 자리에서 펼친다 */
   #dictionary-list .fold-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   #dictionary-list .fold-head { grid-column: 1 / -1; }
@@ -2203,7 +2204,7 @@ button.dq-item { cursor: pointer; }
       ['12-30', '1922', '세계', '소비에트 사회주의 공화국 연방(소련)이 세워졌다.', '러시아 혁명'],
       ['12-31', '1600', '세계', '영국이 인도와 무역할 동인도 회사를 세웠다.', '영국 지배와 독립']
     ];
-    /* 홈 'Today’s Person': [이름, 생몰년, '한국'|'세계', 사건 이름, 한두 문장] */
+    /* 인물: [이름, 생몰년, '한국'|'세계', 사건 이름, 한두 문장, 사진]. 검색에서 이름을 찾는 데 쓴다. 날마다 한 명씩 보여 주던 홈 카드는 2026-12-31에 뺐다 */
     var PEOPLE = [
       ['단군왕검', '이야기 속 인물', '한국', '고조선', '『삼국유사』가 전하는 고조선의 첫 임금이다. 환웅과 웅녀의 아들로 태어나, 널리 사람을 이롭게 한다는 뜻을 품고 나라를 세웠다고 전한다.', { file: 'images/person-dangun.jpg', title: '강화 마니산 참성단(단군이 하늘에 제사 지냈다고 전하는 곳)', by: 'Ssnm1015', license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:참성단_소사나무.jpg', pos: 'left center' }],
       ['광개토대왕', '374–412', '한국', '고구려', '고구려의 왕으로 만주와 한강 이북까지 영토를 크게 넓혔다. 아들 장수왕이 세운 광개토대왕릉비에 그 업적이 남아 있다.', { file: 'images/person-gwanggaeto.jpg', title: '광개토대왕릉비', by: 'EditQ', license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Gwanggaeto_Stele_5.jpg', pos: 'center 20%' }],
@@ -4856,7 +4857,7 @@ button.dq-item { cursor: pointer; }
       });
     }
 
-    /* ---------- 홈: 오늘의 퀴즈 · Today’s History · Today’s Person ----------
+    /* ---------- 홈: 오늘의 퀴즈 · Today’s History ----------
        한국 날짜로 날마다 바뀐다. 오늘 날짜에 맞는 역사가 없으면 가장 가까운 다가오는 날을 'Upcoming History'로 보여 준다 */
     var homeDay = '';
     function dayNumber(iso) {
@@ -4949,28 +4950,6 @@ button.dq-item { cursor: pointer; }
       });
       c1.classList.add('home-history');
       box.appendChild(c1);
-
-      var p = PEOPLE[n % PEOPLE.length];
-      var c2 = foldCard('Today’s Person', p[1]);
-      var b2 = el('div', 'home-body');
-      var pt = el('div', 'home-top'), pw = el('div');
-      if (p[5]) {
-        var th = el('img', 'home-thumb');
-        th.src = p[5].file;
-        th.alt = p[5].title;
-        if (p[5].pos) th.style.objectPosition = p[5].pos;
-        pt.appendChild(th);
-      }
-      pw.appendChild(el('strong', 'home-title', p[0]));
-      pw.appendChild(el('span', 'home-meta', (p[2] === '한국' ? '한국사' : '세계사') + ' · ' + p[3]));
-      pt.appendChild(pw);
-      b2.appendChild(pt);
-      b2.appendChild(el('p', '', p[4]));
-      if (p[5]) b2.appendChild(homeCredit(p[5]));
-      c2.appendChild(b2);
-      var plk = homeLink(p[3]);
-      if (plk) c2.appendChild(plk);
-      box.appendChild(c2);
     }
 
     /* ---------- 오늘의 퀴즈 (티노트 '오늘의 퀴즈'와 같은 방식) ----------
@@ -6881,7 +6860,7 @@ button.dq-item { cursor: pointer; }
       D.events.forEach(function (ev) {
         e.push({ kind: 'event', type: '사건', title: ev.title, subtitle: ev.era + ' · ' + ev.when.split(' · ')[0], value: ev.title, search: [ev.title, ev.when, ev.sum, ev.mem].concat(ev.bg, ev.dev, ev.res).join(' ') });
       });
-      /* 인물: Today’s Person에 나오는 사람. 누르면 그 사람의 사건(또는 시대)으로 간다 */
+      /* 인물: 누르면 그 사람의 사건(또는 시대)으로 간다 */
       PEOPLE.forEach(function (p) {
         var ref = resolveRef(p[3]);
         if (ref) e.push({ kind: ref.kind, type: '인물', title: p[0], subtitle: p[1] + ' · ' + p[3], value: ref.value, search: [p[0], p[1], p[4]].join(' ') });
