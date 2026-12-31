@@ -1002,7 +1002,10 @@ details[open] > summary::after { transform: none; background-size: 11px 1.5px, 1
 .tl-fab-btn { pointer-events: auto; }
 .tl-fab-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); box-shadow: var(--shadow); color: var(--text); }
 .tl-fab-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .tl-fab-btn:hover { background: var(--summary); } }
+/* 퀴즈로 돌아가기: 홈의 '오늘의 퀴즈'(기록 창에서 왔으면 '퀴즈 기록') 버튼과 같은 그림 */
+.tl-fab-btn.quiz-back { border-color: var(--pick-bg); background: var(--pick-bg); color: var(--pick-text); }
+.quiz-back:not(.to-log) .quiz-back-log, .quiz-back.to-log .quiz-back-ask { display: none; }
+@media (hover: hover) { .tl-fab-btn:not(.quiz-back):hover { background: var(--summary); } }
 @media (prefers-reduced-motion: reduce) { .tl-ev.tl-hit::after { animation: none; } }
 
 /* 카드가 많으면 탭: 알약 탭 한 줄, 가로로 밀고 위에 고정 */
@@ -1269,6 +1272,10 @@ button.dq-item { cursor: pointer; }
 
   <div class="tl-fab" id="tl-jump" hidden>
     <div class="fab-row">
+      <button class="tl-fab-btn quiz-back" id="quiz-back" type="button" hidden>
+        <svg class="quiz-back-ask" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 13l2 2 4-4"/></svg>
+        <svg class="quiz-back-log" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg>
+      </button>
       <button class="tl-fab-btn" id="nav-back" type="button" aria-label="뒤로" title="뒤로" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
       <button class="tl-fab-btn" id="tl-top" type="button" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12M12 19V9M7.5 13.5L12 9l4.5 4.5"/></svg></button>
     </div>
@@ -5104,12 +5111,15 @@ button.dq-item { cursor: pointer; }
         if (o) items.splice(Math.min(items.length, 2), 0, o);
         return { day: t, items: items, i: 0, right: 0, answered: false, picks: [], pick: null };
       }
+      /* 푼 문제 수. 사건을 보고 돌아와 풀이를 다시 보는 동안(S.next)에는 그 뒤에 푼 것까지 센다 */
+      function solved(s) { return Math.max(s.i + (s.answered ? 1 : 0), s.next || 0); }
+      function advance() { S.i = solved(S); S.next = 0; S.answered = false; S.picks = []; S.pick = null; saveDay(); }
       function saveDay() {
         if (S.more) { look(); return; }
         var items = S.items.map(function (it) {
           return it.t === 'c' ? { t: 'c', id: it.q.id, r: it.r } : { t: 'o', s: it.shown.map(evKey), r: it.r };
         });
-        save(K.day, { day: S.day, i: S.i + (S.answered ? 1 : 0), right: S.right, items: items });
+        save(K.day, { day: S.day, i: solved(S), right: S.right, items: items });
         look();
       }
       function loadDay() {
@@ -5156,7 +5166,7 @@ button.dq-item { cursor: pointer; }
         no: '<span class="dq-mark" role="img" aria-label="오답"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>'
       };
       function menuHtml() {
-        var t = state(), n = t.items.length, k = t.i + (t.answered ? 1 : 0), done = k >= n, c = counts();
+        var t = state(), n = t.items.length, k = solved(t), done = k >= n, c = counts();
         var sub = done ? t.right + ' / ' + n + ' 정답' : k > 0 ? '이어서 풀기 ' + k + ' / ' + n : n + '문제';
         var logSub = c.nWrong ? '틀린 문제 ' + c.nWrong + '개' : c.nSeen ? '푼 문제 ' + c.nSeen + '개' : '기록 없음';
         return '<button type="button" class="dq-btn' + (done ? ' dq-done' : ' dq-go') + '" data-dq="open">' + (done ? I.done : I.ask)
@@ -5167,6 +5177,7 @@ button.dq-item { cursor: pointer; }
       document.addEventListener('click', function (e) {
         var b = e.target.closest('[data-dq]');
         if (!b) return;
+        if (cfg.fresh) cfg.fresh();  /* 새로 열면 앞서 두고 온 창은 잊는다 */
         if (b.getAttribute('data-dq') === 'open') open(); else openLog();
       });
 
@@ -5189,7 +5200,7 @@ button.dq-item { cursor: pointer; }
       }
       function hide() {
         if (!isOpen()) return;
-        if (S && S.answered) { S.i++; S.answered = false; S.picks = []; S.pick = null; saveDay(); }
+        if (S && S.answered) advance();
         if (S && S.more) S = null;
         box.parentNode.removeChild(box); document.body.classList.remove('dq-open');
         refreshMenu(); look();
@@ -5211,8 +5222,8 @@ button.dq-item { cursor: pointer; }
       }
       function leaveTo(ref) {
         if (!ref) return;
-        /* 창에서 사건으로 갈 때 어느 창이었는지 알려 둔다: 뒤로를 누르면 그 창이 다시 열린다 */
-        if (cfg.leaving && isOpen()) cfg.leaving({ log: drawFn === drawLog, top: box.scrollTop, more: S && S.more ? S : null, older: older, at: S && S.more ? logAt : drawFn === drawLog ? seeLog() : null });
+        /* 창에서 사건으로 갈 때 어느 창이었는지 알려 둔다: 뒤로를 누르면 그 창이 다시 열린다. 풀이를 보고 있었으면(on) 그 풀이로 */
+        if (cfg.leaving && isOpen()) cfg.leaving({ on: drawFn === draw && S.answered ? { i: S.i, it: S.items[S.i], pick: S.pick, picks: S.picks } : null, day: S && S.day, log: drawFn === drawLog, top: box.scrollTop, more: S && S.more ? S : null, older: older, at: S && S.more ? logAt : drawFn === drawLog ? seeLog() : null });
         close(function () { cfg.go(ref); });
       }
       function head(title, count) {
@@ -5267,10 +5278,10 @@ button.dq-item { cursor: pointer; }
         box.scrollTop = 0; bindClose();
         if (done) bindResult(); else if (it.t === 'o') bindOrder(it); else bindChoice(it);
       }
-      function nextBtn() { return '<button type="button" class="dq-next">' + (S.i + 1 < S.items.length ? '다음 문제' : '결과 보기') + '</button>'; }
+      function nextBtn() { return '<button type="button" class="dq-next">' + (solved(S) < S.items.length ? '다음 문제' : '결과 보기') + '</button>'; }
       function bindNext() {
         var n = box.querySelector('.dq-next');
-        if (n) { n.onclick = function () { S.i++; S.answered = false; S.picks = []; S.pick = null; saveDay(); draw(); }; n.focus({ preventScroll: true }); }
+        if (n) { n.onclick = function () { advance(); draw(); }; n.focus({ preventScroll: true }); }
       }
       function askHtml(s) { return '<p class="dq-ask">' + esc(s) + '</p>'; }
       function choiceHtml(it) {
@@ -5295,6 +5306,7 @@ button.dq-item { cursor: pointer; }
             showChoice(it);
           };
         });
+        if (S.answered) showChoice(it);  /* 사건을 보고 돌아왔을 때 */
       }
       function refLink(ref, label) {
         return ref ? '<div class="dq-see"><span class="dq-see-l">함께 보기</span><button type="button" class="dq-ref">' + esc(label) + '</button></div>' : '';
@@ -5531,14 +5543,23 @@ button.dq-item { cursor: pointer; }
       }
       window.P27quiz = { box: 'hi', keys: [K.rec, K.day, K.log, K.ord], today: today, busy: busy, again: again, gaps: GAP, first: FIRST,
         has: function (x) { return x.t === 'o' ? x.s.length === 3 && x.s.every(function (k) { return byEv[newKey(k)]; }) : !!byId[x.id]; } };
-      /* 뒤로로 돌아올 때 창을 다시 연다. 퀴즈는 이어서 풀 문제, 기록은 보던 자리, 더 풀던 창은 퀴즈 기록 위에 */
+      function sameItem(a, b) { return !!a && !!b && a.t === b.t && (a.t === 'c' ? a.q === b.q : a.right.every(function (x, i) { return x === b.right[i]; })); }
+      /* 돌아올 때 창을 다시 연다. 퀴즈는 보던 풀이, 기록은 보던 자리, 더 풀던 창은 퀴즈 기록 위에.
+         그 사이 다른 기기에서 더 풀었으면 다음 문제는 거기부터(S.next), 날이 바뀌었으면 새 문제를 연다 */
       function reopen(st) {
-        if (!st.log && !st.more) { open(); return; }
-        openLog(); older = st.older || 0; putLog(st.at);
-        if (!st.more) return;
-        logAt = st.at;
-        try { history.pushState({ dq: 2 }, ''); } catch (e) {}
-        S = st.more; mount(MORE[S.more], draw);
+        var on = st.on, top = st.top;
+        if (st.log || st.more) { openLog(); older = st.older || 0; putLog(st.at); }
+        if (st.log) return;
+        if (st.more) {
+          logAt = st.at;
+          try { history.pushState({ dq: 2 }, ''); } catch (e) {}
+          S = st.more;
+        } else state();
+        if (!S.items.length) return;
+        if (S.day !== st.day) top = 0;
+        else if (on && sameItem(S.items[on.i], on.it)) { S.next = S.i; S.i = on.i; S.items[S.i] = on.it; S.answered = true; S.pick = on.pick; S.picks = on.picks; }
+        mount(S.more ? MORE[S.more] : '오늘의 퀴즈', draw);
+        box.scrollTop = top;
       }
       return { menuHtml: menuHtml, refresh: refreshMenu, open: open, openLog: openLog, isOpen: isOpen, reopen: reopen };
     }
@@ -6344,6 +6365,7 @@ button.dq-item { cursor: pointer; }
       weakTitle: '많이 틀린 단원',
       go: function (ref) { goTo(ref.kind, ref.value); },
       leaving: function (st) { quizLeave = st; },
+      fresh: function () { backStack.forEach(function (e) { e.quiz = null; }); queueNav(); },
       menu: function () { return document.querySelector('#home-cards .dq-menu'); }
     });
 
@@ -6520,9 +6542,11 @@ button.dq-item { cursor: pointer; }
       });
     }
     /* 이동 단추: 연대기에서 조금 내려가면 오른쪽 아래에 보인다. 앞뒤 단추는 지금 읽는 시대를 기준으로 가고, 이름은 읽어 주기·말풍선에만 둔다 */
-    var jumpBar = $('tl-jump'), jumpPrev = $('tl-prev'), jumpNext = $('tl-next'), jumpTop = $('tl-top'), navBackBtn = $('nav-back');
+    var jumpBar = $('tl-jump'), jumpPrev = $('tl-prev'), jumpNext = $('tl-next'), jumpTop = $('tl-top'), navBackBtn = $('nav-back'), quizBackBtn = $('quiz-back');
     /* 뒤로: 사이트 안에서 옮겨 다닌 곳(화면 · 탭 · 링크 · 검색 결과)을 50단계까지 기억한다 */
     var backStack = [], navBusy = false, restoring = false, quizLeave = null;
+    /* 돌아갈 퀴즈 창이 있는 가장 가까운 자리 */
+    function quizStep() { for (var n = backStack.length - 1; n >= 0; n--) if (backStack[n].quiz) return n; return -1; }
     function setJump(btn, sec, word) {
       btn.hidden = !sec;
       btn._sec = sec || null;
@@ -6538,6 +6562,13 @@ button.dq-item { cursor: pointer; }
       var down = window.scrollY > 240;
       jumpTop.hidden = !down;
       navBackBtn.hidden = !backStack.length;
+      var step = quizStep();
+      quizBackBtn.hidden = step < 0;
+      if (step >= 0) {
+        quizBackBtn.classList.toggle('to-log', backStack[step].quiz.log);
+        quizBackBtn.title = backStack[step].quiz.log ? '기록으로 돌아가기' : '퀴즈로 돌아가기';
+        quizBackBtn.setAttribute('aria-label', quizBackBtn.title);
+      }
       jumpBar.hidden = !down && !backStack.length;
       if (!secs.length || !down) { jumpPrev.hidden = jumpNext.hidden = true; }
       if (!secs.length) return;
@@ -7459,7 +7490,7 @@ button.dq-item { cursor: pointer; }
       var st = history.state;
       if (st && st.hg) { navGuard = true; return; }
       if (st && st.dq) return;
-      if (!navGuard) return;
+      if (!navGuard) { armGuard(); return; }  /* 다시 연 퀴즈 창을 닫은 뒤에도 돌아갈 곳이 남아 있으면 표시를 남긴다 */
       navGuard = false;
       if (backStack.length) goBack();
       else try { history.back(); } catch (e) {}
@@ -7467,6 +7498,12 @@ button.dq-item { cursor: pointer; }
     navBackBtn.addEventListener('click', function (event) {
       /* 되살린 검색 결과가 바깥 누름으로 바로 닫히지 않게 */
       event.stopPropagation();
+      goBack();
+    });
+    /* 여러 곳을 옮겨 다녔어도 그 창까지 한 번에 돌아간다 */
+    quizBackBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      backStack.length = quizStep() + 1;
       goBack();
     });
   }());
